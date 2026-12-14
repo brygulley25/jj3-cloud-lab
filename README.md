@@ -50,7 +50,7 @@ flowchart LR
 |---|---|---|---|---|
 | 00 | [Cost guardrails](00-cost-guardrails/) | No alert if cloud spend runs away | Done (Nov 2026) | Loom coming (winter break) |
 | 01 | Lock the account + audit | Security gaps in the live backend | After CLF-C02 | — |
-| 02 | [JJ3 menu page](02-s3-cloudfront/) | Static menu hosted on S3 + CloudFront | In progress (Dec 2026) | Loom coming (winter break) |
+| 02 | [JJ3 menu page](02-s3-cloudfront/) | Static menu hosted on S3 + CloudFront | Done (Dec 2026) | Loom coming (winter break) |
 | 03 | MRR snapshot | No daily record of MRR and churn | Jan 2027 | — |
 | 04 | Win-back automation | When a subscriber cancels, nobody reaches out | Jan 2027 | — |
 | 05 | Security baseline | No keys in GitHub, threat detection on | Feb 2027 | — |

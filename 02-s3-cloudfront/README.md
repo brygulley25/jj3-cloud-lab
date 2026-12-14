@@ -41,6 +41,16 @@ Customer browser ──HTTPS──▶ CloudFront edge location (cache)
 | Create invalidation `/index.html`, refresh | Shows v2 | ✅ v2 appeared only after the invalidation |
 | Visit `/nope` | Custom 404 page | ✅ After the error-page fix (What broke #2) |
 
+## Screenshots
+| Proof | Image |
+|---|---|
+| Bucket policy: only CloudFront, only GetObject, only this distribution. Block Public Access on | ![bucket policy](screenshots/bucket-policy.png) |
+| OAC attached to the S3 origin, pay-as-you-go | ![origins](screenshots/origins-oac.png) |
+| WAF not enabled (no surprise charges) | ![waf off](screenshots/waf-off.png) |
+| Direct S3 URL → AccessDenied | ![403](screenshots/s3-direct-403.png) |
+| Live menu through CloudFront (v2 after invalidation) | ![live](screenshots/live-site.png) |
+| Custom 404 for missing pages | ![404](screenshots/custom-404.png) |
+
 ## What broke
 | # | Bug | How I found it | Root cause | Fix |
 |---|---|---|---|---|
@@ -54,6 +64,8 @@ Lesson: a locked-down bucket changes the error codes you see. Both "bugs" were t
 - At scale: CloudFront always-free tier covers 1 TB/month out. Past that, ~$0.085/GB in North America.
 
 ## Teardown
+_Status: left running on purpose for the Loom walkthrough (winter break 12/23–1/4). Tear down right after recording._
+
 1. Disable the distribution → wait until Deployed → delete it.
 2. Empty the bucket → delete the bucket.
 3. Delete the OAC (CloudFront → Origin access).
