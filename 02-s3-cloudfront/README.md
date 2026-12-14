@@ -25,26 +25,32 @@ Customer browser ──HTTPS──▶ CloudFront edge location (cache)
 | Surprise bills | Pay-as-you-go plan, no WAF, $10 budget alerts already on | CloudFront always-free tier = 1 TB out + 10M requests/month | — | Flat-rate plan if traffic gets spiky |
 
 ## Build steps (console)
-1. S3: create bucket `jj3-menu-<initials>-<random>` in us-east-1. Block all public access **ON**. No static website hosting.
+1. S3: create bucket `jj3-menu-<initials>-<random>` (I used us-east-2; CloudFront is global, so the bucket region doesn't matter much). Block all public access **ON**. No static website hosting.
 2. Upload `site/index.html` and `site/error.html`.
 3. CloudFront: create distribution → origin = the S3 bucket (REST endpoint, not website endpoint) → allow private S3 access via OAC → default root object `index.html` → no WAF.
 4. Confirm the bucket policy CloudFront wrote (principal `cloudfront.amazonaws.com`, condition `AWS:SourceArn` = this distribution).
 5. Load the `*.cloudfront.net` URL.
+6. Error pages: custom error response, HTTP 403 → `/error.html`, response code 404 (see What broke #2).
 
 ## Proof it's locked down (break it on purpose)
 | Test | Expected | Result |
 |---|---|---|
-| Open the S3 object URL directly | `AccessDenied` 403 | _fill in_ |
-| Open the CloudFront URL | Menu loads over HTTPS | _fill in_ |
-| Upload v2 of index.html, refresh | Still shows v1 (cache) | _fill in_ |
-| Create invalidation `/index.html`, refresh | Shows v2 | _fill in_ |
-| Visit `/nope` | Custom 404 page | _fill in_ |
+| Open the S3 object URL directly | `AccessDenied` 403 | ✅ AccessDenied. Bucket is unreachable without CloudFront |
+| Open the CloudFront URL | Menu loads over HTTPS | ✅ Loads |
+| Upload v2 of index.html, refresh | Still shows v1 (cache) | ✅ Still v1. Edge served its cached copy |
+| Create invalidation `/index.html`, refresh | Shows v2 | ✅ v2 appeared only after the invalidation |
+| Visit `/nope` | Custom 404 page | ✅ After the error-page fix (What broke #2) |
 
 ## What broke
-_Bug → how I found it → fix. Fill in during the build._
+| # | Bug | How I found it | Root cause | Fix |
+|---|---|---|---|---|
+| 1 | Root URL `https://<dist>.cloudfront.net/` returned **AccessDenied**, but `/index.html` worked | Break-it test before fixing the setting | **Default root object was blank**, so CloudFront asked S3 for nothing at `/` | Set default root object to `index.html` |
+| 2 | Missing page `/nope` returned **AccessDenied (403)**, not a 404 | Break-it test | With OAC, CloudFront only has `s3:GetObject`, not `s3:ListBucket`. S3 won't confirm a file doesn't exist to someone who can't list, so it says 403 | Custom error response: 403 → `/error.html`, served as 404 |
+
+Lesson: a locked-down bucket changes the error codes you see. Both "bugs" were the security working.
 
 ## Cost
-- Actual: $_._ (check Cost Explorer 24 hrs later)
+- Actual: ~$0 (inside CloudFront always-free tier; confirm in Cost Explorer 24 hrs later)
 - At scale: CloudFront always-free tier covers 1 TB/month out. Past that, ~$0.085/GB in North America.
 
 ## Teardown
@@ -61,5 +67,9 @@ _Bug → how I found it → fix. Fill in during the build._
 ## Walkthrough
 Loom coming (winter break 12/23–1/4).
 
-## Interview line
-"I hosted a static storefront on a private S3 bucket behind CloudFront with OAC, so the only way in is through the CDN. I proved it by hitting the bucket URL directly and getting a 403."
+## Interview lines (plain English)
+- **What I built:** "I hosted a static storefront on a private S3 bucket behind CloudFront with OAC, so the only way in is through the CDN. I proved it by hitting the bucket URL directly and getting a 403."
+- **CloudFront:** "It's like running pop-up points in every Boston neighborhood instead of one location. If you're in Roxbury you go to the Roxbury point instead of driving to Mattapan in traffic, and each pop-up keeps stock, so it only goes back to the main kitchen when it runs out or I tell it to swap the menu. That means customers get it faster and the main kitchen gets hit less."
+- **OAC:** "It's like only one delivery driver having a key to my kitchen, and the lock checks his badge every time. That means customers can't walk into the kitchen, and even another driver can't get in. Everything goes through the pop-up."
+- **Invalidation:** "I changed the page and it didn't update, because the edges were serving their cached copy. An invalidation tells every edge to toss it and pull fresh."
+- **What broke:** "My site 403'd at the root even though the file was there. The default root object was blank, so CloudFront had nothing to ask S3 for. Then missing pages 403'd instead of 404'd, because a locked bucket won't even confirm a file doesn't exist. I mapped 403 to a custom 404 page."
