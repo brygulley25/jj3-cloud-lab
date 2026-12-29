@@ -64,7 +64,7 @@ Lesson: a locked-down bucket changes the error codes you see. Both "bugs" were t
 - At scale: CloudFront always-free tier covers 1 TB/month out. Past that, ~$0.085/GB in North America.
 
 ## Teardown
-_Status: left running on purpose for the Loom walkthrough (winter break 12/23–1/4). Tear down right after recording._
+_Status: torn down Dec 28–29, 2026, after recording the walkthrough. Steps used:_
 
 1. Disable the distribution → wait until Deployed → delete it.
 2. Empty the bucket → delete the bucket.
@@ -77,7 +77,7 @@ _Status: left running on purpose for the Loom walkthrough (winter break 12/23–
 - **Global Accelerator** ≠ CloudFront: GA = static anycast IPs, no caching, TCP/UDP apps
 
 ## Walkthrough
-Loom coming (winter break 12/23–1/4).
+[Watch the Build 02 walkthrough on LinkedIn](https://www.linkedin.com/posts/brysongulley_aws-boston-cloud-ugcPost-7543503099521404928-5IHV/)
 
 ## Interview lines (plain English)
 - **What I built:** "I hosted a static storefront on a private S3 bucket behind CloudFront with OAC, so the only way in is through the CDN. I proved it by hitting the bucket URL directly and getting a 403."
