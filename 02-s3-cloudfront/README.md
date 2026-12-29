@@ -77,7 +77,7 @@ _Status: left running on purpose for the Loom walkthrough (winter break 12/23–
 - **Global Accelerator** ≠ CloudFront: GA = static anycast IPs, no caching, TCP/UDP apps
 
 ## Walkthrough
-Loom coming (winter break 12/23–1/4).
+[Watch the Build 02 walkthrough on LinkedIn](https://lnkd.in/p/g2idPQ2t)
 
 ## Interview lines (plain English)
 - **What I built:** "I hosted a static storefront on a private S3 bucket behind CloudFront with OAC, so the only way in is through the CDN. I proved it by hitting the bucket URL directly and getting a 403."
